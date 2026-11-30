@@ -37,8 +37,8 @@ namespace Lab0_Task1_Programming.Controls
                 if (!(a < b)) throw new ArgumentException("Необходимо a < b.");
                 if (epsilon <= 0 || epsilon >= b - a)
                     throw new ArgumentException("Точность должна удовлетворять 0 < e < b - a.");
-                if (epsilon < 1e-10)
-                    throw new ArgumentException("При численных производных используйте e не меньше 1e-10.");
+                if (!double.IsFinite(b - a))
+                    throw new ArgumentException("Слишком широкий интервал.");
                 if (!string.IsNullOrWhiteSpace(initialTextBox.Text))
                 {
                     if (!TryNumber(initialTextBox.Text, out double value) || !double.IsFinite(value))
@@ -71,53 +71,59 @@ namespace Lab0_Task1_Programming.Controls
             {
                 _results.Clear();
                 _lastFunction = expression.Evaluate;
+                var derivative = new NewtonDerivativeExpression(expression);
                 _lastA = a;
                 _lastB = b;
                 string minDiagnostic = "";
                 string maxDiagnostic = "";
                 if (modeComboBox.SelectedIndex != 1)
                 {
-                    var min = NewtonExtremumSolver.Find(_lastFunction, a, b, epsilon, true, initial, out minDiagnostic);
+                    var min = NewtonExtremumSolver.Find(_lastFunction, derivative.Derivatives, a, b, epsilon, true, initial, out minDiagnostic);
                     if (min != null) _results.Add(("Минимум", min));
                 }
                 if (modeComboBox.SelectedIndex != 0)
                 {
-                    var max = NewtonExtremumSolver.Find(_lastFunction, a, b, epsilon, false, initial, out maxDiagnostic);
+                    var max = NewtonExtremumSolver.Find(_lastFunction, derivative.Derivatives, a, b, epsilon, false, initial, out maxDiagnostic);
                     if (max != null) _results.Add(("Максимум", max));
                 }
 
                 var output = new StringBuilder();
-                output.AppendLine("Метод Ньютона: f'(x) = 0");
+                output.AppendLine("Метод Ньютона: f'(x) = 0 (автоматическое дифференцирование)");
                 output.AppendLine($"Отрезок: [{a:G12}; {b:G12}], e = {epsilon:G12}");
                 foreach (var (name, result) in _results)
                 {
                     output.AppendLine();
                     output.AppendLine($"{name}: x ≈ {ResultPrecisionFormatter.Format(result.X, epsilonTextBox.Text)}");
                     output.AppendLine($"f(x) ≈ {ResultPrecisionFormatter.Format(result.Y, epsilonTextBox.Text)}");
-                    output.AppendLine($"Итераций: {Math.Max(0, result.History.Count - 1)}");
+                    output.AppendLine($"Итераций: {result.History.Count(h => h.Action == "Шаг Ньютона" || h.Action == "Половинный защитный шаг")}");
+                    output.AppendLine($"Проверка: f'(x) = {result.History[^1].First:G6}. {result.Note}");
                 }
                 if (!string.IsNullOrWhiteSpace(minDiagnostic)) output.AppendLine(minDiagnostic);
                 if (!string.IsNullOrWhiteSpace(maxDiagnostic)) output.AppendLine(maxDiagnostic);
                 if (!string.IsNullOrWhiteSpace(expression.InterpretationNote))
                     output.AppendLine(expression.InterpretationNote);
-                if (_results.Count == 0)
+                // Границы отрезка проверяются отдельно, это не шаги Ньютона.
+                // Для обеих задач выводим обе проверки, не подменяя локальный экстремум.
+                try
                 {
-                    output.AppendLine("Метод Ньютона не обнаружил внутренний стационарный экстремум.");
-                    try
+                    double ya = _lastFunction(a), yb = _lastFunction(b);
+                    if (double.IsFinite(ya) && double.IsFinite(yb))
                     {
-                        double ya = _lastFunction(a);
-                        double yb = _lastFunction(b);
-                        if (double.IsFinite(ya) && double.IsFinite(yb))
+                        output.AppendLine();
+                        if (modeComboBox.SelectedIndex != 1)
                         {
-                            bool lookingForMaximum = modeComboBox.SelectedIndex == 1;
-                            double bound = lookingForMaximum ? (ya >= yb ? a : b) : (ya <= yb ? a : b);
-                            output.AppendLine($"Значение на лучшей границе: x = {ResultPrecisionFormatter.Format(bound, epsilonTextBox.Text)}, " +
-                                $"f(x) = {ResultPrecisionFormatter.Format(_lastFunction(bound), epsilonTextBox.Text)}.");
-                            output.AppendLine("Это проверка границ, не найденный методом Ньютона внутренний экстремум.");
+                            double bound = ya <= yb ? a : b;
+                            output.AppendLine($"Меньшее значение на границах: x = {ResultPrecisionFormatter.Format(bound, epsilonTextBox.Text)}, f(x) = {ResultPrecisionFormatter.Format(Math.Min(ya, yb), epsilonTextBox.Text)}.");
                         }
+                        if (modeComboBox.SelectedIndex != 0)
+                        {
+                            double bound = ya >= yb ? a : b;
+                            output.AppendLine($"Большее значение на границах: x = {ResultPrecisionFormatter.Format(bound, epsilonTextBox.Text)}, f(x) = {ResultPrecisionFormatter.Format(Math.Max(ya, yb), epsilonTextBox.Text)}.");
+                        }
+                        output.AppendLine("Границы — отдельная проверка, не внутренние экстремумы Ньютона.");
                     }
-                    catch { /* Ошибка области определения уже сообщена в диагностике. */ }
                 }
+                catch (ArithmeticException) { }
                 answerTextBox.Text = output.ToString();
 
                 seriesComboBox.Items.Clear();
@@ -136,6 +142,13 @@ namespace Lab0_Task1_Programming.Controls
             }
             catch (Exception ex)
             {
+                _results.Clear();
+                seriesComboBox.Items.Clear();
+                answerTextBox.Text = "Расчёт не выполнен: " + ex.Message;
+                calculationsTextBox.Clear();
+                historyGrid.Rows.Clear();
+                newtonPlotPanel.ClearPlot();
+                UpdateStepControls();
                 MessageBox.Show(this, "Не удалось выполнить расчёт: " + ex.Message,
                     "Метод Ньютона", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -179,6 +192,7 @@ namespace Lab0_Task1_Programming.Controls
             var (name, result) = _results[index];
             var log = new StringBuilder();
             log.AppendLine($"{name}: x(n+1) = x(n) - f'(x(n)) / f''(x(n))");
+            log.AppendLine("Производные вычисляются по правилам дифференцирования, без конечных разностей.");
             log.AppendLine("Защитный шаг по половине интервала применяется только при неудачном шаге Ньютона.");
             log.AppendLine();
             _updatingGrid = true;
@@ -194,7 +208,7 @@ namespace Lab0_Task1_Programming.Controls
             }
             _updatingGrid = false;
             calculationsTextBox.Text = log.ToString();
-            stepTrackBar.Maximum = Math.Max(0, result.History.Count - 1);
+            stepTrackBar.Maximum = result.History.Count(h => h.Action == "Шаг Ньютона" || h.Action == "Половинный защитный шаг");
             stepTrackBar.Value = stepTrackBar.Maximum;
             ShowStep(stepTrackBar.Value);
         }
