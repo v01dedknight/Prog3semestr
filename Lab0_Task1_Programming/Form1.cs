@@ -1,4 +1,4 @@
-namespace Lab0_Task1_Programming
+﻿namespace Lab0_Task1_Programming
 {
     public partial class Form1 : Form
     {
@@ -29,8 +29,9 @@ namespace Lab0_Task1_Programming
             bool isLab3 = labNumber == 3;
             bool isLab4 = labNumber == 4;
             bool isLab5 = labNumber == 5;
+            bool isLab6 = labNumber == 6;
 
-            task1Button.Visible = isLab0 || isLab1 || isLab2 || isLab3 || isLab4 || isLab5;
+            task1Button.Visible = isLab0 || isLab1 || isLab2 || isLab3 || isLab4 || isLab5 || isLab6;
             task2Button.Visible = isLab0;
             taskMenuCaption.Text = labNumber == -1 ? "Контрольная работа" : $"Лаб. {labNumber} задания:";
 
@@ -41,6 +42,7 @@ namespace Lab0_Task1_Programming
             lab3NewtonControl.Visible = false;
             lab4SortingControl.Visible = false;
             lab5IntegrationControl.Visible = false;
+            lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             emptyLabLabel.Visible = false;
 
@@ -79,6 +81,11 @@ namespace Lab0_Task1_Programming
                 task1Button.Text = "Задание";
                 ShowLab5Task();
             }
+            else if (isLab6)
+            {
+                task1Button.Text = "Задание";
+                ShowLab6Task();
+            }
             else
             {
                 taskTitleLabel.Text = $"Лабораторная работа №{labNumber}";
@@ -111,6 +118,10 @@ namespace Lab0_Task1_Programming
             {
                 ShowLab5Task();
             }
+            else if (_selectedLab == 6)
+            {
+                ShowLab6Task();
+            }
             else
             {
                 ShowTask1();
@@ -138,6 +149,7 @@ namespace Lab0_Task1_Programming
             lab3NewtonControl.Visible = false;
             lab4SortingControl.Visible = false;
             lab5IntegrationControl.Visible = false;
+            lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab0Task1Point3Control.Visible = true;
@@ -160,6 +172,7 @@ namespace Lab0_Task1_Programming
             lab3NewtonControl.Visible = false;
             lab4SortingControl.Visible = false;
             lab5IntegrationControl.Visible = false;
+            lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab0Task2Point3Control.Visible = true;
@@ -182,6 +195,7 @@ namespace Lab0_Task1_Programming
             lab3NewtonControl.Visible = false;
             lab4SortingControl.Visible = false;
             lab5IntegrationControl.Visible = false;
+            lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab1DichotomyControl.Visible = true;
@@ -202,6 +216,7 @@ namespace Lab0_Task1_Programming
             lab1DichotomyControl.Visible = false;
             lab4SortingControl.Visible = false;
             lab5IntegrationControl.Visible = false;
+            lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab2GoldenSectionControl.Visible = true;
@@ -223,6 +238,7 @@ namespace Lab0_Task1_Programming
             lab2GoldenSectionControl.Visible = false;
             lab4SortingControl.Visible = false;
             lab5IntegrationControl.Visible = false;
+            lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab3NewtonControl.Visible = true;
@@ -244,6 +260,7 @@ namespace Lab0_Task1_Programming
             lab2GoldenSectionControl.Visible = false;
             lab3NewtonControl.Visible = false;
             lab5IntegrationControl.Visible = false;
+            lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab4SortingControl.Visible = true;
@@ -273,6 +290,25 @@ namespace Lab0_Task1_Programming
             SetSelectedTaskButton(1);
         }
 
+        private void ShowLab6Task()
+        {
+            taskTitleLabel.Text = "Лабораторная работа №6 — Метод наименьших квадратов";
+            taskDescriptionLabel.Text = "Линейная и квадратичная аппроксимация множества точек методом наименьших квадратов. " +
+                "Ввод через DataGridView, импорт Excel и Google Sheets, генерация и график.";
+            lab0Task1Point3Control.Visible = false;
+            lab0Task2Point3Control.Visible = false;
+            lab1DichotomyControl.Visible = false;
+            lab2GoldenSectionControl.Visible = false;
+            lab3NewtonControl.Visible = false;
+            lab4SortingControl.Visible = false;
+            lab5IntegrationControl.Visible = false;
+            quadraticEquationControl.Visible = false;
+            emptyLabLabel.Visible = false;
+            lab6LeastSquaresControl.Visible = true;
+            lab6LeastSquaresControl.BringToFront();
+            SetSelectedTaskButton(1);
+        }
+
         private void ShowControlWork()
         {
             taskTitleLabel.Text = "Контрольная работа - Квадратные уравнения";
@@ -286,6 +322,8 @@ namespace Lab0_Task1_Programming
             lab2GoldenSectionControl.Visible = false;
             lab3NewtonControl.Visible = false;
             lab4SortingControl.Visible = false;
+            lab5IntegrationControl.Visible = false;
+            lab6LeastSquaresControl.Visible = false;
             emptyLabLabel.Visible = false;
             quadraticEquationControl.Visible = true;
             quadraticEquationControl.BringToFront();
