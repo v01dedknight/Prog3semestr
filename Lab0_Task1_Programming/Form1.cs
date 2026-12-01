@@ -30,8 +30,9 @@
             bool isLab4 = labNumber == 4;
             bool isLab5 = labNumber == 5;
             bool isLab6 = labNumber == 6;
+            bool isLab7 = labNumber == 7;
 
-            task1Button.Visible = isLab0 || isLab1 || isLab2 || isLab3 || isLab4 || isLab5 || isLab6;
+            task1Button.Visible = isLab0 || isLab1 || isLab2 || isLab3 || isLab4 || isLab5 || isLab6 || isLab7;
             task2Button.Visible = isLab0;
             taskMenuCaption.Text = labNumber == -1 ? "Контрольная работа" : $"Лаб. {labNumber} задания:";
 
@@ -44,6 +45,7 @@
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
 
             if (labNumber == -1)
@@ -86,6 +88,11 @@
                 task1Button.Text = "Задание";
                 ShowLab6Task();
             }
+            else if (isLab7)
+            {
+                task1Button.Text = "Задание";
+                ShowLab7Task();
+            }
             else
             {
                 taskTitleLabel.Text = $"Лабораторная работа №{labNumber}";
@@ -122,6 +129,10 @@
             {
                 ShowLab6Task();
             }
+            else if (_selectedLab == 7)
+            {
+                ShowLab7Task();
+            }
             else
             {
                 ShowTask1();
@@ -151,6 +162,7 @@
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab0Task1Point3Control.Visible = true;
             lab0Task1Point3Control.BringToFront();
@@ -174,6 +186,7 @@
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab0Task2Point3Control.Visible = true;
             lab0Task2Point3Control.BringToFront();
@@ -197,6 +210,7 @@
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab1DichotomyControl.Visible = true;
             lab1DichotomyControl.BringToFront();
@@ -218,6 +232,7 @@
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab2GoldenSectionControl.Visible = true;
             lab2GoldenSectionControl.BringToFront();
@@ -240,6 +255,7 @@
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab3NewtonControl.Visible = true;
             lab3NewtonControl.BringToFront();
@@ -262,6 +278,7 @@
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab4SortingControl.Visible = true;
             lab4SortingControl.BringToFront();
@@ -284,6 +301,7 @@
             lab3NewtonControl.Visible = false;
             lab4SortingControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab5IntegrationControl.Visible = true;
             lab5IntegrationControl.BringToFront();
@@ -303,9 +321,21 @@
             lab4SortingControl.Visible = false;
             lab5IntegrationControl.Visible = false;
             quadraticEquationControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab6LeastSquaresControl.Visible = true;
             lab6LeastSquaresControl.BringToFront();
+            SetSelectedTaskButton(1);
+        }
+
+        private void ShowLab7Task()
+        {
+            taskTitleLabel.Text = "Лабораторная работа №7 — Методы решения СЛАУ";
+            taskDescriptionLabel.Text = "По методичке №6: A·X + B = 0. Методы Гаусса, Жордана–Гаусса и Крамера. " +
+                "N от 2 до 50, асинхронный расчёт, время выполнения, импорт и экспорт Excel / Google Sheets.";
+            foreach (Control child in contentPanel.Controls)
+                child.Visible = child == lab7SlauControl;
+            lab7SlauControl.BringToFront();
             SetSelectedTaskButton(1);
         }
 
@@ -324,6 +354,7 @@
             lab4SortingControl.Visible = false;
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
+            lab7SlauControl.Visible = false;
             emptyLabLabel.Visible = false;
             quadraticEquationControl.Visible = true;
             quadraticEquationControl.BringToFront();

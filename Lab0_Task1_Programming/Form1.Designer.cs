@@ -49,6 +49,7 @@ namespace Lab0_Task1_Programming
             lab4SortingControl = new Lab0_Task1_Programming.Controls.Lab4SortingControl();
             lab5IntegrationControl = new Lab0_Task1_Programming.Controls.Lab5IntegrationControl();
             lab6LeastSquaresControl = new Lab0_Task1_Programming.Controls.Lab6LeastSquaresControl();
+            lab7SlauControl = new Lab0_Task1_Programming.Controls.Lab7SlauControl();
             quadraticEquationControl = new Lab0_Task1_Programming.Controls.QuadraticEquationControl();
             rootLayout.SuspendLayout();
             labMenuPanel.SuspendLayout();
@@ -324,6 +325,7 @@ namespace Lab0_Task1_Programming
             contentPanel.Controls.Add(lab4SortingControl);
             contentPanel.Controls.Add(lab5IntegrationControl);
             contentPanel.Controls.Add(lab6LeastSquaresControl);
+            contentPanel.Controls.Add(lab7SlauControl);
             contentPanel.Controls.Add(quadraticEquationControl);
             contentPanel.Controls.Add(lab2GoldenSectionControl);
             contentPanel.Controls.Add(lab3NewtonControl);
@@ -407,6 +409,15 @@ namespace Lab0_Task1_Programming
             lab6LeastSquaresControl.TabIndex = 9;
             lab6LeastSquaresControl.Visible = false;
             //
+            // lab7SlauControl
+            //
+            lab7SlauControl.Dock = DockStyle.Fill;
+            lab7SlauControl.Location = new Point(18, 18);
+            lab7SlauControl.Name = "lab7SlauControl";
+            lab7SlauControl.Size = new Size(1144, 498);
+            lab7SlauControl.TabIndex = 10;
+            lab7SlauControl.Visible = false;
+            //
             // quadraticEquationControl
             // 
             quadraticEquationControl.Dock = DockStyle.Fill;
@@ -485,6 +496,7 @@ namespace Lab0_Task1_Programming
         private Controls.Lab4SortingControl lab4SortingControl;
         private Controls.Lab5IntegrationControl lab5IntegrationControl;
         private Controls.Lab6LeastSquaresControl lab6LeastSquaresControl;
+        private Controls.Lab7SlauControl lab7SlauControl;
         private Controls.QuadraticEquationControl quadraticEquationControl;
         private Label emptyLabLabel;
     }

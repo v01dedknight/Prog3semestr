@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Lab0_Task1_Programming/Slau/Models/LinearSystem.cs" Link="Models/LinearSystem.cs" />
+    <Compile Include="../Lab0_Task1_Programming/Slau/Services/SlauSolver.cs" Link="Services/SlauSolver.cs" />
+    <Compile Include="../Lab0_Task1_Programming/Slau/Services/TabularData.cs" Link="Services/TabularData.cs" />
+  </ItemGroup>
+</Project>
