@@ -31,8 +31,9 @@
             bool isLab5 = labNumber == 5;
             bool isLab6 = labNumber == 6;
             bool isLab7 = labNumber == 7;
+            bool isLab8 = labNumber == 8;
 
-            task1Button.Visible = isLab0 || isLab1 || isLab2 || isLab3 || isLab4 || isLab5 || isLab6 || isLab7;
+            task1Button.Visible = isLab0 || isLab1 || isLab2 || isLab3 || isLab4 || isLab5 || isLab6 || isLab7 || isLab8;
             task2Button.Visible = isLab0;
             taskMenuCaption.Text = labNumber == -1 ? "Контрольная работа" : $"Лаб. {labNumber} задания:";
 
@@ -46,6 +47,7 @@
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
 
             if (labNumber == -1)
@@ -93,6 +95,11 @@
                 task1Button.Text = "Задание";
                 ShowLab7Task();
             }
+            else if (isLab8)
+            {
+                task1Button.Text = "Задание";
+                ShowLab8Task();
+            }
             else
             {
                 taskTitleLabel.Text = $"Лабораторная работа №{labNumber}";
@@ -133,6 +140,10 @@
             {
                 ShowLab7Task();
             }
+            else if (_selectedLab == 8)
+            {
+                ShowLab8Task();
+            }
             else
             {
                 ShowTask1();
@@ -163,6 +174,7 @@
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab0Task1Point3Control.Visible = true;
             lab0Task1Point3Control.BringToFront();
@@ -187,6 +199,7 @@
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab0Task2Point3Control.Visible = true;
             lab0Task2Point3Control.BringToFront();
@@ -211,6 +224,7 @@
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab1DichotomyControl.Visible = true;
             lab1DichotomyControl.BringToFront();
@@ -233,6 +247,7 @@
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab2GoldenSectionControl.Visible = true;
             lab2GoldenSectionControl.BringToFront();
@@ -256,6 +271,7 @@
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab3NewtonControl.Visible = true;
             lab3NewtonControl.BringToFront();
@@ -279,6 +295,7 @@
             lab6LeastSquaresControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab4SortingControl.Visible = true;
             lab4SortingControl.BringToFront();
@@ -302,6 +319,7 @@
             lab4SortingControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab5IntegrationControl.Visible = true;
             lab5IntegrationControl.BringToFront();
@@ -322,6 +340,7 @@
             lab5IntegrationControl.Visible = false;
             quadraticEquationControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             lab6LeastSquaresControl.Visible = true;
             lab6LeastSquaresControl.BringToFront();
@@ -336,6 +355,17 @@
             foreach (Control child in contentPanel.Controls)
                 child.Visible = child == lab7SlauControl;
             lab7SlauControl.BringToFront();
+            SetSelectedTaskButton(1);
+        }
+
+        private void ShowLab8Task()
+        {
+            taskTitleLabel.Text = "Лабораторная работа №8 — Метод покоординатного спуска";
+            taskDescriptionLabel.Text = "Поиск минимума функции f(x, y) из начальной точки: последовательные шаги по X и Y. " +
+                "При отсутствии улучшения шаг уменьшается; график показывает траекторию спуска.";
+            foreach (Control child in contentPanel.Controls)
+                child.Visible = child == lab8CoordinateDescentControl;
+            lab8CoordinateDescentControl.BringToFront();
             SetSelectedTaskButton(1);
         }
 
@@ -355,6 +385,7 @@
             lab5IntegrationControl.Visible = false;
             lab6LeastSquaresControl.Visible = false;
             lab7SlauControl.Visible = false;
+            lab8CoordinateDescentControl.Visible = false;
             emptyLabLabel.Visible = false;
             quadraticEquationControl.Visible = true;
             quadraticEquationControl.BringToFront();

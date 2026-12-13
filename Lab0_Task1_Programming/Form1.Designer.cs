@@ -50,6 +50,7 @@ namespace Lab0_Task1_Programming
             lab5IntegrationControl = new Lab0_Task1_Programming.Controls.Lab5IntegrationControl();
             lab6LeastSquaresControl = new Lab0_Task1_Programming.Controls.Lab6LeastSquaresControl();
             lab7SlauControl = new Lab0_Task1_Programming.Controls.Lab7SlauControl();
+            lab8CoordinateDescentControl = new Lab0_Task1_Programming.Controls.Lab8CoordinateDescentControl();
             quadraticEquationControl = new Lab0_Task1_Programming.Controls.QuadraticEquationControl();
             rootLayout.SuspendLayout();
             labMenuPanel.SuspendLayout();
@@ -326,6 +327,7 @@ namespace Lab0_Task1_Programming
             contentPanel.Controls.Add(lab5IntegrationControl);
             contentPanel.Controls.Add(lab6LeastSquaresControl);
             contentPanel.Controls.Add(lab7SlauControl);
+            contentPanel.Controls.Add(lab8CoordinateDescentControl);
             contentPanel.Controls.Add(quadraticEquationControl);
             contentPanel.Controls.Add(lab2GoldenSectionControl);
             contentPanel.Controls.Add(lab3NewtonControl);
@@ -418,6 +420,15 @@ namespace Lab0_Task1_Programming
             lab7SlauControl.TabIndex = 10;
             lab7SlauControl.Visible = false;
             //
+            // lab8CoordinateDescentControl
+            //
+            lab8CoordinateDescentControl.Dock = DockStyle.Fill;
+            lab8CoordinateDescentControl.Location = new Point(18, 18);
+            lab8CoordinateDescentControl.Name = "lab8CoordinateDescentControl";
+            lab8CoordinateDescentControl.Size = new Size(1144, 498);
+            lab8CoordinateDescentControl.TabIndex = 11;
+            lab8CoordinateDescentControl.Visible = false;
+            //
             // quadraticEquationControl
             // 
             quadraticEquationControl.Dock = DockStyle.Fill;
@@ -497,6 +508,7 @@ namespace Lab0_Task1_Programming
         private Controls.Lab5IntegrationControl lab5IntegrationControl;
         private Controls.Lab6LeastSquaresControl lab6LeastSquaresControl;
         private Controls.Lab7SlauControl lab7SlauControl;
+        private Controls.Lab8CoordinateDescentControl lab8CoordinateDescentControl;
         private Controls.QuadraticEquationControl quadraticEquationControl;
         private Label emptyLabLabel;
     }

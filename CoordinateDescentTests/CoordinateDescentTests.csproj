@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Lab0_Task1_Programming/Controls/CoordinateDescentSolver.cs" Link="CoordinateDescentSolver.cs" />
+    <Compile Include="../Lab0_Task1_Programming/Controls/CoordinateExpression.cs" Link="CoordinateExpression.cs" />
+    <Compile Include="../Lab0_Task1_Programming/Controls/ResultPrecisionFormatter.cs" Link="ResultPrecisionFormatter.cs" />
+  </ItemGroup>
+</Project>
