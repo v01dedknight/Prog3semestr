@@ -88,4 +88,69 @@ Test("Display precision", () => {
     Check(ResultPrecisionFormatter.GetDecimalPlaces("0,001") == 3, "comma precision");
     Check(ResultPrecisionFormatter.GetDecimalPlaces("1e-4") == 4, "exponent precision");
 });
+CoordinateDescentSolver.Result SolveCurve(string formula, double x, double h = 1, double e = .001, int max = 5000)
+    => CoordinateDescentSolver.SolveCurve(new CoordinateExpression(formula).Evaluate, x, h, e, max);
+void CurveInvariants(string formula, CoordinateDescentSolver.Result result)
+{
+    var f = new CoordinateExpression(formula);
+    int moves = 0;
+    for (int i = 0; i < result.History.Count; i++)
+    {
+        var b = result.History[i];
+        Near(b.Y, f.Evaluate(b.X), 0, "Y=f(X)");
+        Near(b.Value, b.Y, 0, "Value=Y");
+        if (i == 0) continue;
+        var a = result.History[i - 1];
+        Check(b.Value <= a.Value && b.H <= a.H, "Monotonic descent");
+        if (b.X != a.X)
+        {
+            moves++;
+            Check(b.Y < a.Y, "Strict descent");
+            Near(Math.Abs(b.X - a.X), b.H, 1e-10, "Horizontal step");
+        }
+        if (b.Action == "h / 2")
+            Check(b.X == a.X && b.H == a.H / 2 && a.Action == "X: нет", "Reduction without motion");
+    }
+    Check(moves == result.Moves, "Movement count");
+    Check(result.Evaluations == 1 + 2 * result.Cycles, "Two trials per cycle");
+}
+Test("Automatic mode and explicit curve syntax", () => {
+    var f = new CoordinateExpression("y=(27-18*x+2*x^2)*exp(x/3)");
+    Check(!f.UsesY, "Univariate formula");
+    Check(!new CoordinateExpression("f(x)=1,5*x+exp(x)").UsesY, "Decimal comma");
+    Check(new CoordinateExpression("f(x,y)=x+y").UsesY, "Bivariate formula");
+    Check(!new CoordinateExpression("5").UsesY, "Constant function");
+    Throws<FormatException>(() => new CoordinateExpression("y=x+y"));
+    Throws<ArgumentException>(() => new CoordinateExpression("x+y").Evaluate(1));
+});
+Test("Curve exponential x/3", () => {
+    const string f = "(27-18*x+2*x^2)*exp(x/3)";
+    var r = SolveCurve(f, 5);
+    Check(r.Reason == CoordinateDescentSolver.StopReason.Accuracy, "Accuracy expected");
+    Near(r.Last.X, 5.46875, 0, "x"); Near(r.Last.Y, -71.94533490882877, 1e-10, "y");
+    Check(r.Cycles == 14 && r.Moves == 3 && r.Evaluations == 29, "Counts");
+    CurveInvariants(f, r);
+});
+Test("Curve exponential /3", () => {
+    const string f = "(27-18*x+2*x^2)*exp(x)/3";
+    var r = SolveCurve(f, 5);
+    Near(r.Last.X, 6.2841796875, 0, "x"); Near(r.Last.Y, -1274.5598406334, 1e-8, "y");
+    CurveInvariants(f, r);
+});
+Test("Curve quadratic and stationary start", () => {
+    var r = SolveCurve("(x-2)^2+3", 5);
+    Near(r.Last.X, 2, 0, "x"); Near(r.Last.Y, 3, 0, "y");
+    CurveInvariants("(x-2)^2+3", r);
+    var stationary = SolveCurve("x^2+2", 0);
+    Check(stationary.Moves == 0 && stationary.Last.Y == 2, "Stationary start");
+    CurveInvariants("x^2+2", stationary);
+});
+Test("Curve domain and limits", () => {
+    var r = SolveCurve("sqrt(x)", 2);
+    Near(r.Last.X, 0, 0, "boundary"); CurveInvariants("sqrt(x)", r);
+    Throws<ArgumentException>(() => SolveCurve("sqrt(x)", -1));
+    var unbounded = SolveCurve("-x", 0, max: 12);
+    Check(unbounded.Reason == CoordinateDescentSolver.StopReason.CycleLimit, "Cycle limit");
+    Near(unbounded.Last.X, 12, 0, "last x"); CurveInvariants("-x", unbounded);
+});
 Console.WriteLine($"Passed {passed} tests.");

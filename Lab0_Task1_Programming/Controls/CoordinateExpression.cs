@@ -13,20 +13,26 @@ namespace Lab0_Task1_Programming.Controls
         private int _position;
 
         public string DisplayFormula => _text;
+        public bool UsesY { get; private set; }
+        public double Evaluate(double x) => UsesY
+            ? throw new ArgumentException("Функция зависит от y; требуется вторая координата.")
+            : _evaluate(x, 0);
         
         public CoordinateExpression(string formula)
         {
             if (string.IsNullOrWhiteSpace(formula))
-                throw new FormatException("Введите формулу f(x,y).");
+                throw new FormatException("Введите формулу f(x) или f(x,y).");
 
             string original = formula.Trim();
             if (original.Length > 256) throw new FormatException("Формула слишком длинная (максимум 256 символов).");
+            bool explicitCurve = false;
             int equals = original.IndexOf('=');
             if (equals >= 0)
             {
                 string prefix = original[..equals].Replace(" ", "").ToLowerInvariant();
-                if (prefix != "f(x,y)" && prefix != "f(x;y)" && prefix != "z")
-                    throw new FormatException("Перед '=' допускается только f(x,y) или z.");
+                if (prefix != "f(x,y)" && prefix != "f(x;y)" && prefix != "z" && prefix != "f(x)" && prefix != "y")
+                    throw new FormatException("Перед '=' допускается f(x), y, f(x,y) или z.");
+                explicitCurve = prefix is "y" or "f(x)";
                 original = original[(equals + 1)..];
             }
 
@@ -38,6 +44,7 @@ namespace Lab0_Task1_Programming.Controls
             _text = original;
 
             _evaluate = ParseExpression();
+            if (explicitCurve && UsesY) throw new FormatException("В функции y=f(x) справа допустима только переменная x.");
             SkipWhitespace();
             if (_position < _text.Length)
                 throw Error($"Лишний символ '{_text[_position]}'.");
@@ -106,7 +113,7 @@ namespace Lab0_Task1_Programming.Controls
 
             string name = ReadIdentifier().ToLowerInvariant();
             if (name == "x") return (x, y) => x;
-            if (name == "y") return (x, y) => y;
+            if (name == "y") { UsesY = true; return (x, y) => y; }
             if (name == "e") return (_, _) => Math.E;
             if (name is "pi" or "π") return (_, _) => Math.PI;
 

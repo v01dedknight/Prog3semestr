@@ -8,10 +8,14 @@ namespace Lab0_Task1_Programming.Controls
         private IReadOnlyList<CoordinateDescentSolver.Step> _history = Array.Empty<CoordinateDescentSolver.Step>();
         private bool _updating;
         private double _initialH;
+        private bool _ready, _curveMode = true, _refreshing;
+        private string _manualY = "3";
 
         public Lab8CoordinateDescentControl()
         {
             InitializeComponent();
+            _ready = true;
+            RefreshInputMode();
         }
 
         private static double ReadReal(TextBox box, string name)
@@ -33,10 +37,25 @@ namespace Lab0_Task1_Programming.Controls
         {
             var r = Random.Shared;
             int a = r.Next(-5, 6), b = r.Next(-5, 6);
+            if (_curveMode)
+            {
+                SetExample($"{r.Next(1, 5)}*(x-({a}))^2+({b})",
+                    (a + r.Next(2, 7)).ToString(CultureInfo.InvariantCulture), "", "1", "0,001");
+                statusLabel.Text = "Случайные данные сгенерированы. Запустите расчёт через меню.";
+                return;
+            }
             SetExample($"{r.Next(1, 5)}*(x-({a}))^2+{r.Next(1, 5)}*(y-({b}))^2", 
                 (a + r.Next(2, 7)).ToString(CultureInfo.InvariantCulture),
                 (b - r.Next(2, 7)).ToString(CultureInfo.InvariantCulture), "1", "0,001");
             statusLabel.Text = "Случайные данные сгенерированы. Запустите расчёт через меню.";
+        }
+        private void ExampleCurve_Click(object? sender, EventArgs e)
+        {
+            SetExample("(27-18*x+2*x^2)*exp(x/3)", "5", "", "1", "0,001"); Run(true);
+        }
+        private void ExampleCurve2_Click(object? sender, EventArgs e)
+        {
+            SetExample("(27-18*x+2*x^2)*exp(x)/3", "5", "", "1", "0,001"); Run(true);
         }
         private void Example1_Click(object? sender, EventArgs e)
         {
@@ -53,8 +72,16 @@ namespace Lab0_Task1_Programming.Controls
         private void SetExample(string formula, string x, string y, string h, string epsilon)
         {
             ClearResults();
-            formulaTextBox.Text = formula; xTextBox.Text = x; yTextBox.Text = y;
-            hTextBox.Text = h; epsilonTextBox.Text = epsilon;
+            _refreshing = true;
+            try
+            {
+                formulaTextBox.Text = formula; xTextBox.Text = x;
+                if (!string.IsNullOrEmpty(y)) _manualY = y;
+                hTextBox.Text = h; epsilonTextBox.Text = epsilon;
+            }
+            finally { _refreshing = false; }
+            RefreshInputMode();
+            if (!_curveMode) yTextBox.Text = _manualY;
         }
         private void Input_KeyDown(object? sender, KeyEventArgs e)
         {
@@ -62,9 +89,50 @@ namespace Lab0_Task1_Programming.Controls
         }
         private void Input_TextChanged(object? sender, EventArgs e)
         {
-            if (_history.Count == 0) return;
-            ClearResults();
-            statusLabel.Text = "Входные данные изменены. Постройте график или повторите расчёт.";
+            if (!_ready || _refreshing) return;
+            if (sender == yTextBox && !_curveMode) _manualY = yTextBox.Text;
+            if (_history.Count != 0)
+            {
+                ClearResults();
+                statusLabel.Text = "Входные данные изменены. Постройте график или повторите расчёт.";
+            }
+            if (sender == formulaTextBox || sender == xTextBox) RefreshInputMode();
+        }
+        private void RefreshInputMode()
+        {
+            if (!_ready || _refreshing) return;
+            CoordinateExpression expression;
+            try { expression = new CoordinateExpression(formulaTextBox.Text); }
+            catch (FormatException) { if (_curveMode) SetAutoY("—"); return; }
+            bool curve = !expression.UsesY;
+            _refreshing = true;
+            try
+            {
+                if (curve && !_curveMode) _manualY = yTextBox.Text;
+                if (!curve && _curveMode) yTextBox.Text = _manualY;
+                _curveMode = curve;
+                formulaLabel.Text = curve ? "y = f(x):" : "f(x, y) =";
+                yLabel.Text = curve ? "y₀ (авто):" : "y₀:";
+                yTextBox.ReadOnly = curve;
+                yTextBox.TabStop = !curve;
+                historyGroup.Text = curve ? "История шагов по X" : "История шагов (X, затем Y)";
+                graphGroup.Text = curve ? "График y=f(x) и траектория" : "График f(x,y) — карта высот и траектория";
+                valueColumn.Visible = !curve; // Y уже содержит значение функции.
+                if (curve)
+                {
+                    double v = double.NaN;
+                    try { v = CoordinateDescentSolver.SafeValue(expression.Evaluate, ReadReal(xTextBox, "x₀"), 0); }
+                    catch (FormatException) { }
+                    yTextBox.Text = double.IsFinite(v) ? Detail(v) : "—";
+                }
+            }
+            finally { _refreshing = false; }
+        }
+        private void SetAutoY(string text)
+        {
+            _refreshing = true;
+            try { yTextBox.Text = text; }
+            finally { _refreshing = false; }
         }
         private void ClearResults()
         {
@@ -89,7 +157,8 @@ namespace Lab0_Task1_Programming.Controls
             try
             {
                 var expression = new CoordinateExpression(formulaTextBox.Text);
-                double x = ReadReal(xTextBox, "x₀"), y = ReadReal(yTextBox, "y₀");
+                bool curve = !expression.UsesY;
+                double x = ReadReal(xTextBox, "x₀"), y = curve ? 0 : ReadReal(yTextBox, "y₀");
                 double h = ReadReal(hTextBox, "h"), epsilon = ReadReal(epsilonTextBox, "e");
                 if (Math.Abs(x) > CoordinateDescentSolver.CoordinateLimit || Math.Abs(y) > CoordinateDescentSolver.CoordinateLimit)
                     throw new ArgumentException("Координаты по модулю не должны превышать 1e100.");
@@ -98,7 +167,9 @@ namespace Lab0_Task1_Programming.Controls
                 double initialValue = CoordinateDescentSolver.SafeValue(expression.Evaluate, x, y);
                 if (!double.IsFinite(initialValue)) throw new ArgumentException("Функция не определена в начальной точке.");
                 CoordinateDescentSolver.Result? result = calculate
-                    ? CoordinateDescentSolver.Solve(expression.Evaluate, x, y, h, epsilon) : null;
+                    ? (curve ? CoordinateDescentSolver.SolveCurve(expression.Evaluate, x, h, epsilon)
+                        : CoordinateDescentSolver.Solve(expression.Evaluate, x, y, h, epsilon)) : null;
+                if (curve) y = initialValue;
                 var history = result?.History ?? new[] { new CoordinateDescentSolver.Step(0, "Старт", x, y, initialValue, h) };
                 _expression = expression; _initialH = h; _history = history;
                 _updating = true;
@@ -114,25 +185,29 @@ namespace Lab0_Task1_Programming.Controls
                     stepTrackBar.Maximum = history.Count - 1;
                     stepTrackBar.Enabled = history.Count > 1;
                     stepTrackBar.Value = history.Count - 1;
-                    plotPanel.Display(expression.Evaluate, history, h, stepTrackBar.Value);
+                    if (curve) plotPanel.DisplayCurve(expression.Evaluate, history, h, stepTrackBar.Value);
+                    else plotPanel.Display(expression.Evaluate, history, h, stepTrackBar.Value);
                     SelectRow(stepTrackBar.Value);
                     UpdateStepLabel(stepTrackBar.Value);
                 }
                 finally { historyGrid.ResumeLayout(); _updating = false; }
                 if (result == null)
                 {
-                    resultLabel.Text = $"Старт: x₀ = {Detail(x)}; y₀ = {Detail(y)}; f = {Detail(initialValue)}";
+                    resultLabel.Text = curve ? $"Старт: x₀ = {Detail(x)}; y₀ = f(x₀) = {Detail(y)}"
+                        : $"Старт: x₀ = {Detail(x)}; y₀ = {Detail(y)}; f = {Detail(initialValue)}";
                     statusLabel.Text = "График построен. Для поиска минимума запустите расчёт.";
                     return;
                 }
                 string F(double v) => ResultPrecisionFormatter.Format(v, epsilonTextBox.Text);
                 var last = result.Last;
                 string prefix = result.Reason == CoordinateDescentSolver.StopReason.Accuracy ? "Найденное приближение" : "Лучшее найденное значение";
-                resultLabel.Text = $"{prefix}: x = {F(last.X)}; y = {F(last.Y)}; f = {F(last.Value)}\n" +
+                resultLabel.Text = (curve ? $"{prefix}: x = {F(last.X)}; y = f(x) = {F(last.Value)}\n"
+                    : $"{prefix}: x = {F(last.X)}; y = {F(last.Y)}; f = {F(last.Value)}\n") +
                     $"Циклов: {result.Cycles}; перемещений: {result.Moves}; вычислений f: {result.Evaluations}; конечный h = {Detail(last.H)}";
                 statusLabel.Text = result.Reason switch
                 {
-                    CoordinateDescentSolver.StopReason.Accuracy => "На шаге h ≤ e улучшения по X и Y нет. Глобальный минимум не гарантируется.",
+                    CoordinateDescentSolver.StopReason.Accuracy => curve ? "На шаге h ≤ e улучшения по X нет. Глобальный минимум не гарантируется."
+                        : "На шаге h ≤ e улучшения по X и Y нет. Глобальный минимум не гарантируется.",
                     CoordinateDescentSolver.StopReason.NumericLimit => "Остановка: предел числовой точности или диапазона координат. Сходимость не подтверждена.",
                     _ => "Остановка: достигнут предел 5000 циклов. Сходимость не подтверждена."
                 };
@@ -157,7 +232,9 @@ namespace Lab0_Task1_Programming.Controls
         private void UpdateStepLabel(int index)
         {
             var p = _history[index];
-            stepLabel.Text = $"Шаг {index}/{_history.Count - 1}: {p.Action}; x = {Detail(p.X)}; y = {Detail(p.Y)}; f = {Detail(p.Value)}; h = {Detail(p.H)}";
+            stepLabel.Text = _curveMode
+                ? $"Шаг {index}/{_history.Count - 1}: {p.Action}; x = {Detail(p.X)}; y = f(x) = {Detail(p.Value)}; h = {Detail(p.H)}"
+                : $"Шаг {index}/{_history.Count - 1}: {p.Action}; x = {Detail(p.X)}; y = {Detail(p.Y)}; f = {Detail(p.Value)}; h = {Detail(p.H)}";
         }
         private void Track_ValueChanged(object? sender, EventArgs e)
         {
@@ -185,7 +262,8 @@ namespace Lab0_Task1_Programming.Controls
             if (_expression == null || _history.Count == 0) return;
             using var window = new Form { Text = "Лабораторная №8 — График покоординатного спуска", Size = new Size(920, 820), StartPosition = FormStartPosition.CenterParent };
             var panel = new CoordinateDescentPlotPanel { Dock = DockStyle.Fill };
-            panel.Display(_expression.Evaluate, _history, _initialH, stepTrackBar.Value);
+            if (_expression.UsesY) panel.Display(_expression.Evaluate, _history, _initialH, stepTrackBar.Value);
+            else panel.DisplayCurve(_expression.Evaluate, _history, _initialH, stepTrackBar.Value);
             window.Controls.Add(panel);
             window.ShowDialog(this);
         }

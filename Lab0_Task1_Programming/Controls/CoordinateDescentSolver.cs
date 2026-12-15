@@ -28,6 +28,20 @@ namespace Lab0_Task1_Programming.Controls
 
         public static Result Solve(Func<double, double, double> function,
             double x, double y, double h, double epsilon, int maxCycles = MaximumCycles)
+            => SolveCore(function, x, y, h, epsilon, maxCycles, 2);
+
+        // В одномерном режиме Y — значение функции, не независимая координата.
+        public static Result SolveCurve(Func<double, double> function, double x,
+            double h, double epsilon, int maxCycles = MaximumCycles)
+        {
+            var result = SolveCore((px, _) => function(px), x, 0, h, epsilon, maxCycles, 1);
+            var history = new List<Step>(result.History.Count);
+            foreach (var step in result.History) history.Add(step with { Y = step.Value });
+            return result with { History = history };
+        }
+
+        private static Result SolveCore(Func<double, double, double> function,
+            double x, double y, double h, double epsilon, int maxCycles, int axisCount)
         {
             if (!double.IsFinite(x) || !double.IsFinite(y) || Math.Abs(x) > CoordinateLimit || Math.Abs(y) > CoordinateLimit)
                 throw new ArgumentException("Координаты должны быть конечными, по модулю не больше 1e100.");
@@ -44,7 +58,7 @@ namespace Lab0_Task1_Programming.Controls
             for (int cycle = 1; cycle <= maxCycles; cycle++)
             {
                 bool moved = false, blocked = false;
-                for (int axis = 0; axis < 2; axis++)
+                for (int axis = 0; axis < axisCount; axis++)
                 {
                     double bestX = x, bestY = y, bestValue = value;
                     string action = axis == 0 ? "X: нет" : "Y: нет";

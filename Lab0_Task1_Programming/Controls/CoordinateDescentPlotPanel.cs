@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Lab0_Task1_Programming.Controls
 {
     // Карта высот f(x,y) (вид сверху) и траектория принятия шагов.
-    public sealed class CoordinateDescentPlotPanel : Panel
+    public sealed partial class CoordinateDescentPlotPanel : Panel
     {
         private Bitmap? _map;
         private IReadOnlyList<CoordinateDescentSolver.Step> _history = Array.Empty<CoordinateDescentSolver.Step>();
@@ -21,6 +21,7 @@ namespace Lab0_Task1_Programming.Controls
         internal void Display(Func<double, double, double> function,
             IReadOnlyList<CoordinateDescentSolver.Step> history, double h, int step)
         {
+            _curveSamples = null;
             _history = history;
             _step = Math.Clamp(step, 0, history.Count - 1);
             double xmin = history.Min(p => p.X), xmax = history.Max(p => p.X);
@@ -69,6 +70,7 @@ namespace Lab0_Task1_Programming.Controls
         internal void ClearPlot()
         {
             _map?.Dispose(); _map = null;
+            _curveSamples = null;
             _history = Array.Empty<CoordinateDescentSolver.Step>(); _step = 0;
             Invalidate();
         }
@@ -85,6 +87,11 @@ namespace Lab0_Task1_Programming.Controls
             g.Clear(Color.White);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using var font = new Font("Segoe UI", 8F);
+            if (_curveSamples != null)
+            {
+                PaintCurve(g, font);
+                return;
+            }
             if (_map == null)
             {
                 TextRenderer.DrawText(g, "Постройте график или запустите расчёт", font, ClientRectangle,
